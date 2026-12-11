@@ -1,0 +1,10 @@
+dist/
+*.zip
+__pycache__/
+.venv/
+*.log
+.DS_Store
+Thumbs.db
+# never commit real client configs (they contain your local paths)
+claude_desktop_config.json
+.mcp.json

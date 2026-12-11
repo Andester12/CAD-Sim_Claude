@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "solidworks": {
+      "command": "python",
+      "args": ["C:\\mcp-servers\\solidworks-mcp\\solidworks_mcp_server.py"]
+    },
+    "ansys-fluent": {
+      "command": "ansys-fluent-mcp",
+      "args": []
+    },
+    "ansys-mapdl": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ansys/pymapdl-mcp", "ansys-mapdl-mcp"]
+    },
+    "Blender": {
+      "command": "uv",
+      "args": ["--directory", "C:\\mcp-servers\\blender_mcp\\mcp", "run", "blender-mcp"]
+    }
+  }
+}
