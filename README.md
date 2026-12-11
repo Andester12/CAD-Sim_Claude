@@ -260,7 +260,9 @@ For GUI-only steps (Workbench schematic, SpaceClaim clean-up, Mechanical tree it
 | `spawn uvx ENOENT` / server won't start | GUI apps don't always inherit your terminal's PATH. Use the full path to `uv.exe`/`uvx.exe`/`python.exe`, or on Windows wrap it: `"command": "cmd", "args": ["/c", "uvx", ...]` |
 | Server not showing after config edit | Quit Claude from the system tray (not just the window) and reopen |
 | SolidWorks "Type mismatch" in `execute_python` | Pass a typed null: `win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)` (see the skill's quirks section) |
-| `list_features` / `list_open_documents` wrong on SolidWorks 2026 | Known; the skill walks the FeatureManager tree via `execute_python` instead |
+| `list_features` / `list_open_documents` wrong on SolidWorks 2026 | Known; the skill walks the tree with `doc.FeatureByPositionReverse` via `execute_python` instead |
+| `fillet_edges` says "select edges first" even after selecting | Known; the skill makes fillets with `FeatureManager.CreateDefinition` via `execute_python` |
+| `save_document` without a path: "Type mismatch" | Known; the skill saves with `doc.Save3` and only uses `save_document` for Save As |
 | Fluent/MAPDL server fails to install | Check `python --version` is 3.12+ |
 | Fluent tools say no session | Ask Claude to launch Fluent, or start Fluent server mode and point Claude at the server-info file |
 | Blender tools time out | Make sure the add-on's bridge server is started in Blender's preferences |

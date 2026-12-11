@@ -29,9 +29,13 @@ Use the most direct route that can do the step, in this order:
 ## SolidWorks 2026 + the `solidworks` MCP server: known quirks
 These were found with SolidWorks 2026 and the community `solidworks-mcp` server (pywin32/COM). Other versions or forks may differ; test before relying on them.
 - Pass a typed null for COM callout args: `win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)`, not `None` (else "Type mismatch").
-- Late binding: some API methods behave as properties (e.g. `RevisionNumber`, `GetDefinition`, `GetErrorCode`). Check `callable()` before calling.
+- Late binding: some API methods behave as properties (e.g. `RevisionNumber`, `GetDefinition`, `GetErrorCode`, `GetFirstDocument`, `GetMathUtility`, `ModelToSketchTransform`, `ActiveView`). `callable()` is no guide, because every COM object is callable. Use a helper: `v = getattr(obj, name)`, then `try: v(*args)` and on `pythoncom.com_error` use `v` itself.
 - Connector `extrude_sketch` / `cut_extrude` with `both_directions=true` is MID-PLANE with `depth` as the TOTAL. For ±X, pass 2X.
-- Connector `list_features` and `list_open_documents` are unreliable on 2026. Walk the tree with `FeatureManager.GetFeatureCount(True)` + `FeatureByPositionReverse(i)` instead.
+- Connector `list_features` and `list_open_documents` are unreliable on 2026. Walk the tree on the document itself: `doc.GetFeatureCount()` + `doc.FeatureByPositionReverse(i)` (these are not on FeatureManager). Read `Name` and `GetErrorCode` per feature.
+- Connector `fillet_edges` does not see edges selected through the API. `FeatureManager.FeatureFillet3` gives "Type mismatch". Go straight to the definition route: select the edge with `Extension.SelectByID2("", "EDGE", x, y, z, ...)` (metres, a point on the edge), take it with `SelectionManager.GetSelectedObject6(1, -1)`, then `fd = FeatureManager.CreateDefinition(1)`, `fd.Initialize(0)`, `fd.DefaultRadius = r`, `fd.Edges = VARIANT(VT_ARRAY | VT_DISPATCH, [edge])`, `FeatureManager.CreateFeature(fd)`.
+- Connector `save_document` with no path fails with "Type mismatch". Use it only with a path (Save As). For a plain save, call `doc.Save3(1, errs, warns)` with `errs`/`warns` as `VARIANT(VT_BYREF | VT_I4, 0)` and check both are 0.
+- Placing sketch geometry at model coordinates on a face sketch: `MathPoint.MultiplyTransform` fails ("Member not found"). Read `ActiveSketch.ModelToSketchTransform.ArrayData` (rotation rows d[0:9], translation d[9:12], scale d[12]) and apply p' = s·(p·R) + T in Python, then `SketchManager.CreateCircleByRadius(x, y, 0, r)`.
+- Name features as you go (`feature.Name = "Corner_Fillet_R5"`) so the tree reads as design intent.
 - No sweep/revolve tools in the connector: use `FeatureManager.InsertProtrusionSwept4(...)` (20 args) and `FeatureRevolve2(...)` (20 args) via execute_python.
 - Mass properties: use `body.GetMassProperties(density)` → [cx, cy, cz, volume, area, mass, ...] (SI). `Extension.CreateMassProperty` is not available.
 - Check the part template's orientation before sketching (Y-up vs Z-up). In a Z-up template, sketch Y on the Front Plane maps to model Z.
