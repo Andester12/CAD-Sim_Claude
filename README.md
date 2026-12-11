@@ -1,5 +1,11 @@
 # CAD-Sim Copilot — a Claude skill for CAD, CFD and FEA
 
+[![skills.sh](https://skills.sh/b/Andester12/CAD-Sim_Claude)](https://skills.sh/Andester12/CAD-Sim_Claude)
+
+```bash
+npx skills add Andester12/CAD-Sim_Claude
+```
+
 `cad-sim-copilot` is a [Claude skill](https://claude.com/docs/skills/how-to) that teaches Claude how to drive engineering software safely and repeatably:
 
 - **SolidWorks** — parametric part modelling over the SolidWorks API
@@ -92,6 +98,20 @@ cp -r CAD-Sim_Claude/skills/cad-sim-copilot ~/.claude/skills/
 ```
 
 For a single project, copy it to `<project>/.claude/skills/` instead.
+
+### Option C: skills CLI ([skills.sh](https://skills.sh))
+
+Works with Claude Code and other coding agents that read `SKILL.md` skills (Codex, Cursor, Gemini CLI and more). Needs Node.js.
+
+```bash
+# into the current project
+npx skills add Andester12/CAD-Sim_Claude
+
+# for your user account (all projects), Claude Code only
+npx skills add Andester12/CAD-Sim_Claude --agent claude-code -g
+```
+
+The CLI sends anonymous install counts to skills.sh; set `DISABLE_TELEMETRY=1` to turn that off.
 
 ---
 
