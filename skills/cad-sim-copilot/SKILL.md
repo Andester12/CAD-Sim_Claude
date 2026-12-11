@@ -53,6 +53,9 @@ These were found with SolidWorks 2026 and the community `solidworks-mcp` server 
 - Check reaction forces against the applied loads (within 1%) as a sanity check.
 - Peak stress at sharp re-entrant corners or point constraints is probably a singularity. Say so, and judge the design on stress a short distance away or after adding the real fillet.
 - Report the safety factor against yield (and against fatigue limit for cyclic parts like sprockets), with mesh size noted. Recommend a convergence check on the peak-stress region.
+- Converge the peak locally: refine only the peak region (e.g. `AESIZE` on the fillet area) until the peak changes < 2 %, rather than refining the whole mesh.
+- Check the MAPDL version before launching: the ansys-mapdl MCP (PyMAPDL gRPC) needs 2021 R1 (v211) or newer. For older versions, write an APDL input and run it in batch: `ansysXXX.exe -b -np N -dir <dir> -j <job> -i <job>.inp -o <job>.out`. Export plots with `/SHOW,PNG` and write key numbers to a file with `*CFOPEN` / `*VWRITE`. Read the .out for the `PRRSOL` total and any `*** ERROR`.
+- SOLID187/SOLID186 midside nodes store no stress: run `NSLE,S,CORNER` before `NODE(x,y,z)` + `*GET,...,NODE,n,S,...`.
 
 ## Computer use (mouse and keyboard)
 - Load the computer-use skill first. Request access only to the apps the task needs (SolidWorks, Workbench, Mechanical, Fluent, SpaceClaim, file dialogs).
